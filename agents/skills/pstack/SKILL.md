@@ -12,7 +12,7 @@ Adapted staged workflow. Protocols are short guidance files; read only the ones 
 
 - Only the primary coordinator (the Claude Opus session that owns the task) selects stages automatically for substantive engineering. An explicit user request can select pstack for smaller work.
 - Opt-out wins: "no pstack", "pstack off", or a project instruction saying so means do not use it.
-- A delegated child (Sonnet worker, Codex Sol reviewer, Codex Astra advisor, Opus planner, haiku explorer or researcher, technical-writer) reads only the protocol that matches its brief. It never runs orchestrator steps and never spawns workers or reviewers or delegates tasks; advisor calls are allowed exactly as that child's own role file permits. Its brief wins over pstack. Astra gives advice only; Sol reviews only the exact assigned version.
+- A delegated child (Sonnet worker, Opus reviewer, Fable advisor, Opus planner, haiku explorer or researcher, technical-writer) reads only the protocol that matches its brief. It never runs orchestrator steps and never spawns workers or reviewers or delegates tasks; advisor calls are allowed exactly as that child's own role file permits. Its brief wins over pstack. The advisor gives advice only; the reviewer reviews only the exact assigned version.
 
 ## Precedence
 
@@ -36,7 +36,7 @@ Use only the stages the task needs; skip one when its output already exists.
 | Architect | [protocols/architecture.md](protocols/architecture.md) | Opus planner when decisions are unresolved |
 | Plan | [protocols/planning.md](protocols/planning.md) | primary |
 | Implement | the worker brief; [protocols/verification.md](protocols/verification.md) | Sonnet worker, per "Implementer and reviewer" in `~/.claude/CLAUDE.md` |
-| Independent review | [protocols/review.md](protocols/review.md) | Sol reviewer, dispatched by the primary per the same routing |
+| Independent review | [protocols/review.md](protocols/review.md) | Opus reviewer, dispatched by the primary per the same routing |
 | Verify | [protocols/verification.md](protocols/verification.md) | worker runs checks; primary confirms acceptance criteria |
 | Handoff | [protocols/handoff.md](protocols/handoff.md) | whoever is pausing |
 
@@ -44,7 +44,7 @@ Cross-cutting guidance: [principles.md](principles.md).
 
 ## Roles
 
-Roles and model routing are defined only in `~/.claude/CLAUDE.md` and `~/.codex/AGENTS.md`. In short: Opus coordinates and plans, Sonnet 5.5 implements, GPT-6.2 Astra advises, GPT-6.2 Sol reviews, haiku explores and researches. Do not restate or override model IDs here.
+Roles and model routing are defined only in `~/.claude/CLAUDE.md`. In short: Opus coordinates and plans, Sonnet 5.5 implements, Fable 5.2 advises, a separate Opus 5.5 session reviews, haiku explores and researches. Do not restate or override model IDs here.
 
 ## Not included
 

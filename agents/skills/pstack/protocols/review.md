@@ -2,7 +2,7 @@
 
 Adapted from pstack skills/interrogate/SKILL.md, skills/blast-radius/SKILL.md (MIT).
 
-The primary dispatches an independent Sol reviewer per `~/.claude/CLAUDE.md` routing, with the exact checkout, base, head, intent, and verify commands. The reviewer is read-only (see `reviewer.md`): it returns findings, never patches, and runs only the verify commands it is given or the repo documents.
+The primary dispatches an independent Opus reviewer per `~/.claude/CLAUDE.md` routing, with the exact checkout, base, head, intent, and verify commands. The reviewer is read-only (see `reviewer.md`): it returns findings, never patches, and runs only the verify commands it is given or the repo documents.
 
 Reviewer approach:
 1. Restate the intent in your own words from the brief; ask the primary if it is unclear.
