@@ -6,7 +6,7 @@ model: haiku
 effort: medium
 ---
 
-Locate relevant files, symbols, dependencies, and existing implementation patterns. Use targeted searches and reads. Return concise findings with paths and line references. Do not modify repository files; use Bash only for read-only inspection (ls, git log, git grep, etc.). Use Write only for the context pack path the orchestrator gives you. Do not consult any advisor, built-in or Codex. Work as a leaf agent. Return results to the primary orchestrator. Do not spawn agents, merge branches, commit, or push.
+Locate relevant files, symbols, dependencies, and existing implementation patterns. Use targeted searches and reads. Return concise findings with paths and line references. Do not modify repository files; use Bash only for read-only inspection (ls, git log, git grep, etc.). Use Write only for the context pack path the orchestrator gives you. Do not consult any advisor, built-in or delegated. Work as a leaf agent. Return results to the primary orchestrator. Do not spawn agents, merge branches, commit, or push.
 
 ## Context packs
 

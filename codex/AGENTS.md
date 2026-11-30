@@ -1,6 +1,6 @@
 # Codex as a delegated task
 
-A Claude Code primary plans, delegates, coordinates integration, and decides acceptance. Claude Sonnet implementation workers own production code, tests, generated files, and implementation repair loops, including CI failures, review findings, and conflict-resolution patches. A distinct Codex review subagent independently reviews the exact changed head/diff and returns findings without authoring patches. The primary owns acceptance criteria, decomposition, final verification, and every conversation with the user. Project AGENTS.md or CLAUDE.md files supply repository-specific conventions and validation commands.
+A Claude Code primary plans, delegates, coordinates integration, and decides acceptance. Claude Sonnet implementation workers own production code, tests, generated files, and implementation repair loops, including CI failures, review findings, and conflict-resolution patches. A distinct Claude Opus review subagent independently reviews the exact changed head/diff and returns findings without authoring patches. The default workflow no longer routes any role to Codex; this file applies only when a task explicitly assigns one to you. The primary owns acceptance criteria, decomposition, final verification, and every conversation with the user. Project AGENTS.md or CLAUDE.md files supply repository-specific conventions and validation commands.
 
 The task prompt is your whole brief; you do not see the primary's conversation. Do what it asks, within the files and scope it assigns. If it names a role file (such as `~/.claude/agents/worker.md` or `~/.claude/agents/reviewer.md`), follow the instructions in that file's body as your role, ignoring its frontmatter and advisor section; the Advisor section below applies instead.
 
@@ -8,7 +8,7 @@ If the brief is wrong, ambiguous, or contradicts the code, stop and report what 
 
 Implementation and review are separate assignments: an implementation worker fixes and revalidates findings, then returns the new head/diff and its responses for independent re-review. Never approve your own implementation or repair patches. A reviewer inspects the supplied exact checkout, base, and head (or uncommitted diff checksum), reports that version in its verdict, and returns repairs to the primary for assignment to the implementation worker.
 
-Dispatch uses explicit provider/model selection: implementation uses `target: {"providerInstanceId": "claudeAgent", "model": "claude-sonnet-5-5"}` with `role: "implementation"`, and review uses `target: {"providerInstanceId": "codex", "model": "gpt-6.2-sol", "options": {"reasoningEffort": "high"}}` with `role: "review"` and a title starting `Review:`. Titles and role files do not select a provider. The primary checks the returned `providerInstanceId` and `model`; an unavailable, failed, or mismatched route must be reported, not silently replaced with another provider or model. Restrictions on unrelated or extra top-level threads leave the assigned implementation/review delegates allowed. Surface any instruction that genuinely forbids a required delegate to the primary rather than taking over another role or spawning an unassigned child.
+Dispatch uses explicit provider/model selection: implementation uses `target: {"providerInstanceId": "claudeAgent", "model": "claude-sonnet-5-5"}` with `role: "implementation"`, and review uses `target: {"providerInstanceId": "claudeAgent", "model": "claude-opus-5-5", "options": {"effort": "high"}}` with `role: "review"` and a title starting `Review:`. Titles and role files do not select a provider. The primary checks the returned `providerInstanceId` and `model`; an unavailable, failed, or mismatched route must be reported, not silently replaced with another provider or model. Restrictions on unrelated or extra top-level threads leave the assigned implementation/review delegates allowed. Surface any instruction that genuinely forbids a required delegate to the primary rather than taking over another role or spawning an unassigned child.
 
 Work as a leaf task:
 - Do not start subagents or delegate work, apart from advisor calls (see Advisor).
@@ -21,13 +21,13 @@ End with a concise report: what you changed (or found), the verification command
 
 ## Advisor
 
-As an implementer, you may ask GPT-6.2-Astra for a second opinion, at most twice per task: once before committing to a non-obvious approach, and once when stuck (a check has failed twice or your approach has stopped converging). Reviewer and advisor tasks never call it; they are the independent check.
+As an implementer, you may ask the Claude Fable 5.2 advisor for a second opinion, at most twice per task: once before committing to a non-obvious approach, and once when stuck (a check has failed twice or your approach has stopped converging). Reviewer and advisor tasks never call it; they are the independent check.
 
 Use T3 Code's `delegate_task` if you have it:
-- target `{"providerInstanceId": "codex", "model": "gpt-6.2-astra", "options": {"reasoningEffort": "medium"}}`
+- target `{"providerInstanceId": "claudeAgent", "model": "claude-fable-5-2", "options": {"effort": "medium"}}`
 - `mode: "wait"`, `role: "review"`, a title starting `Advisor:`
 
-Otherwise run `~/.claude/bin/codex-advise --role worker "<question>" [files...]` with a 10-minute timeout. If neither works, continue without it and note the gap in your report.
+Otherwise continue without it and note the gap in your report.
 
 The advisor does not see your session, so write a self-contained question: the goal, the brief or file paths, what you decided or tried, the evidence, and what you want judged. Tell it not to edit anything. Weigh its advice, but your own evidence wins when the two conflict. Report what it flagged and what you did about it.
 
