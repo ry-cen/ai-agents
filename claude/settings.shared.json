@@ -1,0 +1,42 @@
+{
+  "enabledPlugins": {
+    "pstack@cursor-plugins": true,
+    "mattpocock-skills@synced": false
+  },
+  "extraKnownMarketplaces": {
+    "cursor-plugins": {
+      "source": {
+        "source": "github",
+        "repo": "cursor/plugins"
+      }
+    }
+  },
+  "statusLine": {
+    "type": "command",
+    "command": "bash ~/.claude/statusline-command.sh"
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 ~/.claude/bin/context-checkpoint.py",
+            "timeout": 2
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 ~/.claude/bin/context-checkpoint.py",
+            "timeout": 2
+          }
+        ]
+      }
+    ]
+  }
+}
