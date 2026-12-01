@@ -18,6 +18,7 @@ cd ~/projects/ai-agents
 - symlinks each entry in the table below into place, creating `~/.claude`, `~/.codex` and `~/.agents` if needed;
 - moves anything already at a target to `<path>.bak-<timestamp>`, except tool-managed state the repo gitignores (such as `~/.claude/skills/synced`), which it moves into the repo copy so it keeps working;
 - merges `claude/settings.shared.json` (status line, context-checkpoint hook, plugins) into `~/.claude/settings.json`, keeping every other local setting and any local hooks. Needs `jq`;
+- adds each marketplace listed under `extraKnownMarketplaces` in that file with `claude plugin marketplace add`;
 - installs each plugin that file enables (currently pstack from `cursor/plugins`) with `claude plugin install`.
 
 `./install.sh --check` reports what is linked and exits non-zero if anything is missing or stale.

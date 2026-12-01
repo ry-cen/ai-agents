@@ -112,6 +112,32 @@ merge_settings() {
   printf '%s\n' "$merged" > "$dest"
 }
 
+# Register every marketplace the shared settings declare, so the plugins below
+# can be found on a fresh machine.
+install_marketplaces() {
+  command -v claude >/dev/null || { say "skip    marketplaces (claude CLI not found)"; return 0; }
+  local known name source
+  known="$(claude plugin marketplace list --json 2>/dev/null | jq -r '.[].name' 2>/dev/null || true)"
+  # Read from fd 3 so commands run in the loop can't swallow the list.
+  while IFS=$'\t' read -r name source <&3; do
+    if printf '%s\n' "$known" | grep -qxF "$name"; then
+      [ "$MODE" = check ] && say "ok      marketplace $name"
+      continue
+    fi
+    if [ -z "$source" ]; then
+      say "skip    marketplace $name (unsupported source)"; continue
+    fi
+    if [ "$MODE" = check ]; then say "missing marketplace $name"; problems=$((problems + 1)); continue; fi
+    say "add     marketplace $name ($source)"
+    run claude plugin marketplace add "$source"
+  done 3< <(jq -r '.extraKnownMarketplaces // {} | to_entries[]
+    | [.key, (.value.source | if type != "object" then null
+        elif .source == "github" then .repo
+        elif .source == "git" or .source == "url" then .url
+        elif .source == "directory" then .path else null end // "")] | @tsv' \
+    "$REPO/claude/settings.shared.json")
+}
+
 # Install every plugin the shared settings enable (claude plugin install is a
 # no-op when the plugin is already there).
 install_plugins() {
@@ -131,6 +157,7 @@ install_plugins() {
 
 for pair in "${LINKS[@]}"; do link_one "${pair%%:*}" "${pair#*:}"; done
 merge_settings
+install_marketplaces
 install_plugins
 
 if [ "$MODE" = check ]; then
