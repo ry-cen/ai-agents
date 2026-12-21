@@ -28,10 +28,10 @@ When a task runs under pstack's poteto-mode (`/pstack:poteto-mode`, or its SKILL
 
 Implementation runs in a Claude Sonnet subagent and independent review in a separate Claude Opus subagent, both through T3 Code's `delegate_task`. Explicitly select the provider and model for each dispatch; titles, role names, inherited defaults, and native Claude `worker`/`reviewer` Agent-tool calls do not select the route. References to a worker or reviewer in project instructions or skills use this routing:
 
-- worker: target `{"providerInstanceId": "claudeAgent", "model": "claude-sonnet-5-6", "options": {"effort": "medium"}}`, `role: "implementation"`, a title starting `Worker:`
-- reviewer: target `{"providerInstanceId": "claudeAgent", "model": "claude-opus-5-6", "options": {"effort": "high"}}`, `role: "review"`, a title starting `Review:`
+- worker: target `{"providerInstanceId": "claudeAgent", "model": "<newest Claude Sonnet ID>", "options": {"effort": "medium"}}`, `role: "implementation"`, a title starting `Worker:`
+- reviewer: target `{"providerInstanceId": "claudeAgent", "model": "<newest Claude Opus ID>", "options": {"effort": "high"}}`, `role: "review"`, a title starting `Review:`
 
-Use the newest version of each model family, for the advisor too. The IDs in this file and the agent files are the newest known; when `orchestrator_capabilities` lists a newer version of the same family, use that one and tell the user, so the files can be updated.
+Never write a model version into these files. Before the first dispatch in a thread, call `orchestrator_capabilities` and fill each `<newest … ID>` placeholder, the advisor's included, with the exact ID of the highest version it lists in that family.
 
 The child does not see the conversation or load Claude agent files by itself, so the task must stand on its own: tell the worker to follow the full body of `~/.claude/agents/worker.md`, including its advisor section, and the reviewer to follow the body of `~/.claude/agents/reviewer.md` (skipping the advisor section), then give the acceptance criteria, owned files, interfaces, context-pack paths, and verification commands. Identify the exact review checkout, base, and head; for uncommitted changes, include the diff and its checksum. Use `isolation: "worktree"` for parallel edits that could overlap; a read-only reviewer may inspect the implementation checkout without a separate writable checkout. Each new review or re-review is a new `delegate_task`, always independent of the implementation authors.
 
@@ -42,7 +42,7 @@ When restricting unrelated or extra top-level threads, explicitly allow the assi
 ## Advisor
 
 Claude Code's built-in advisor is off. The advisor is a separate Claude Fable session, reached through T3 Code's `delegate_task`:
-- target `{"providerInstanceId": "claudeAgent", "model": "claude-fable-5-2", "options": {"effort": "medium"}}`
+- target `{"providerInstanceId": "claudeAgent", "model": "<newest Claude Fable ID>", "options": {"effort": "medium"}}`
 - `mode: "wait"`, `role: "review"`, a title starting `Advisor:`
 
 When T3 Code isn't available, use a native `general-purpose` Agent with `model: "fable"` and `run_in_background: false`, told not to edit anything.
