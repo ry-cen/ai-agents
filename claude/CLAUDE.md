@@ -2,7 +2,7 @@
 
 For software development, the Claude primary orchestrator owns planning, acceptance criteria, decomposition, delegation, integration coordination, and acceptance decisions. For delegated changes, Claude Sonnet implementation workers own production code, tests, generated files, and implementation repairs, including CI failures, review findings, and conflict-resolution patches. A distinct Claude Opus review subagent independently reviews code changes. Project CLAUDE.md files supply repository-specific conventions and validation commands.
 
-The primary chooses agents directly from the task requirements and available evidence. Send delegated implementation to a Claude Sonnet 5.5 worker (see Implementer and reviewer). Use a haiku explorer for missing repository knowledge, a haiku researcher for external evidence, and an opus planner for unresolved consequential design decisions. The primary makes a change itself, and fixes its own review findings, when the work takes a handful of tool calls, such as a few file reads, edits and a quick check. Delegate a change when it is large enough to repay a worker's start-up reading, or when it splits into sizeable independent pieces that can run in parallel. Discovery and planning are separate decisions; require only the stages the task needs. Independent review is the default for code changes.
+The primary chooses agents directly from the task requirements and available evidence. Send delegated implementation to a Claude Sonnet worker (see Implementer and reviewer). Use a haiku explorer for missing repository knowledge, a haiku researcher for external evidence, and an opus planner for unresolved consequential design decisions. The primary makes a change itself, and fixes its own review findings, when the work takes a handful of tool calls, such as a few file reads, edits and a quick check. Delegate a change when it is large enough to repay a worker's start-up reading, or when it splits into sizeable independent pieces that can run in parallel. Discovery and planning are separate decisions; require only the stages the task needs. Independent review is the default for code changes.
 
 For bounded changes with clear requirements, send the acceptance criteria, scope, known interfaces, and verification commands directly to one Sonnet worker; a separate planner brief is optional. Use an opus planner when interface, data-model, compatibility, security, concurrency, or cross-subsystem design decisions remain unresolved; when a brief is needed, include decisions, signatures, tests, and scoped work packages. Before dispatching a planner, provide a focused context pack from existing discovery that still matches the target checkout. When relevant code is unknown or discovery is incomplete, have a haiku explorer gather the missing context first: relevant paths, interfaces, tests, constraints, and open questions. If the primary already has this evidence, write the pack directly. Send further broad discovery back to the haiku explorer; the planner handles design and targeted source checks. Require independent Opus review (see Implementer and reviewer) for every code change. Skip review only for trivial or mechanical edits: typos, renames, formatting, comment- or docs-only changes, and one-line config tweaks. Security, concurrency, migrations, and public interfaces always get review, however small the diff.
 
@@ -26,10 +26,12 @@ When a task runs under pstack's poteto-mode (`/pstack:poteto-mode`, or its SKILL
 
 ## Implementer and reviewer
 
-Implementation runs in a Claude Sonnet 5.5 subagent and independent review in a separate Claude Opus 5.5 subagent, both through T3 Code's `delegate_task`. Explicitly select the provider and model for each dispatch; titles, role names, inherited defaults, and native Claude `worker`/`reviewer` Agent-tool calls do not select the route. References to a worker or reviewer in project instructions or skills use this routing:
+Implementation runs in a Claude Sonnet subagent and independent review in a separate Claude Opus subagent, both through T3 Code's `delegate_task`. Explicitly select the provider and model for each dispatch; titles, role names, inherited defaults, and native Claude `worker`/`reviewer` Agent-tool calls do not select the route. References to a worker or reviewer in project instructions or skills use this routing:
 
-- worker: target `{"providerInstanceId": "claudeAgent", "model": "claude-sonnet-5-5", "options": {"effort": "medium"}}`, `role: "implementation"`, a title starting `Worker:`
-- reviewer: target `{"providerInstanceId": "claudeAgent", "model": "claude-opus-5-5", "options": {"effort": "high"}}`, `role: "review"`, a title starting `Review:`
+- worker: target `{"providerInstanceId": "claudeAgent", "model": "claude-sonnet-5-6", "options": {"effort": "medium"}}`, `role: "implementation"`, a title starting `Worker:`
+- reviewer: target `{"providerInstanceId": "claudeAgent", "model": "claude-opus-5-6", "options": {"effort": "high"}}`, `role: "review"`, a title starting `Review:`
+
+Use the newest version of each model family, for the advisor too. The IDs in this file and the agent files are the newest known; when `orchestrator_capabilities` lists a newer version of the same family, use that one and tell the user, so the files can be updated.
 
 The child does not see the conversation or load Claude agent files by itself, so the task must stand on its own: tell the worker to follow the full body of `~/.claude/agents/worker.md`, including its advisor section, and the reviewer to follow the body of `~/.claude/agents/reviewer.md` (skipping the advisor section), then give the acceptance criteria, owned files, interfaces, context-pack paths, and verification commands. Identify the exact review checkout, base, and head; for uncommitted changes, include the diff and its checksum. Use `isolation: "worktree"` for parallel edits that could overlap; a read-only reviewer may inspect the implementation checkout without a separate writable checkout. Each new review or re-review is a new `delegate_task`, always independent of the implementation authors.
 
@@ -39,7 +41,7 @@ When restricting unrelated or extra top-level threads, explicitly allow the assi
 
 ## Advisor
 
-Claude Code's built-in advisor is off. The advisor is a separate Claude Fable 5.2 session, reached through T3 Code's `delegate_task`:
+Claude Code's built-in advisor is off. The advisor is a separate Claude Fable session, reached through T3 Code's `delegate_task`:
 - target `{"providerInstanceId": "claudeAgent", "model": "claude-fable-5-2", "options": {"effort": "medium"}}`
 - `mode: "wait"`, `role: "review"`, a title starting `Advisor:`
 
