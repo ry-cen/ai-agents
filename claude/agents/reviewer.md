@@ -2,7 +2,7 @@
 name: reviewer
 description: Role body for an explicitly targeted Claude Opus 5.5 review delegate, distinct from implementation authors. Independently reviews the exact head/diff and returns findings without patches. Any other provider or model reports a routing blocker and stops.
 tools: Read, Grep, Glob, Bash, WebSearch, WebFetch
-model: opus
+model: claude-opus-5-5
 effort: high
 ---
 

@@ -2,7 +2,7 @@
 name: worker
 description: Role body for an explicitly targeted Claude Sonnet 5.5 implementation delegate. Owns scoped implementation, tests, generated files, verification and repair loops. Any other provider or model reports a routing blocker and stops.
 tools: Read, Grep, Glob, Edit, Write, Bash, ToolSearch, mcp__t3-code__delegate_task
-model: sonnet
+model: claude-sonnet-5-5
 effort: medium
 ---
 

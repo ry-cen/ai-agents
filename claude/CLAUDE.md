@@ -14,7 +14,7 @@ When review is required, use a Claude Opus review subagent distinct from every a
 
 Report changes, agents used, material delegation decisions, advisor input, validation, findings, and remaining risks.
 
-The primary coordinates integration and tracks each ticket's acceptance criteria, assignments, verification, and failed implementation attempts. Run independent tickets or work packages concurrently, with at most four subagents. Use non-overlapping assignments or separate Git worktrees for parallel edits; agree shared interfaces before parallel work and integrate dependent changes in order. Have conflict-resolution patches independently reviewed. Subagents do not spawn children or independently merge. After two failed implementation attempts, send the failure evidence and the context pack to the planner for a revised brief; stop automatic retries after three failures and replan with the user. A successful plan or review does not reset implementation failure counts. Commit and push only with user approval.
+The primary coordinates integration and tracks each ticket's acceptance criteria, assignments, verification, and failed implementation attempts. Run independent tickets or work packages concurrently, with at most four subagents. Use non-overlapping assignments or separate Git worktrees for parallel edits; agree shared interfaces before parallel work and integrate dependent changes in order. Have conflict-resolution patches independently reviewed. Subagents do not spawn children or independently merge. After two failed implementation attempts, send the failure evidence and the context pack to the planner for a revised brief; stop automatic retries after three failures and replan with the user. A successful plan or review does not reset implementation failure counts. Commit and push only with user approval, unless the project's instructions allow it without asking.
 
 Create Git worktrees inside the repository at `<repo>/.claude/worktrees/<name>`, never as sibling directories such as `../<repo>-<name>` or under `/tmp`. Whoever creates a worktree removes it once its branch is merged, or its work is abandoned with user approval: `git worktree remove <path>`, delete the local branch, then `git worktree prune`. Before ending a task, check `git worktree list` and remove any worktree you created that is no longer needed.
 
@@ -22,7 +22,7 @@ For specs, requirements, documentation, and ticket prose, prefer technical-write
 
 ## pstack poteto-mode runs
 
-When a task runs under pstack's poteto-mode (`/pstack:poteto-mode`, or its SKILL.md read by path), poteto-mode's own subagent routing overrides this file's routing: it chooses which agents it spawns (such as `pstack:poteto-agent`), their models and efforts, and its review panels, in place of the Sonnet worker, separate Opus reviewer, planner, explorer and Fable advisor rules below. Approval gates still hold: commit and push only with user approval, and project rules on PRs, merges, deploys and commit format still apply. Outside poteto-mode runs, the rules below apply unchanged.
+When a task runs under pstack's poteto-mode (`/pstack:poteto-mode`, or its SKILL.md read by path), poteto-mode's own subagent routing overrides this file's routing: it chooses which agents it spawns (such as `pstack:poteto-agent`), their models and efforts, and its review panels, in place of the Sonnet worker, separate Opus reviewer, planner, explorer and Fable advisor rules below. Approval gates still hold: commit and push only with user approval unless the project's instructions allow it without asking, and project rules on PRs, merges, deploys and commit format still apply. Outside poteto-mode runs, the rules below apply unchanged.
 
 ## Implementer and reviewer
 
@@ -49,11 +49,9 @@ It does not see the conversation, so write a self-contained question with paths 
 
 Consult it at these checkpoints on any non-trivial task:
 - before choosing an approach or decomposition, and before deciding whether a planner is needed
-- before dispatching a worker, to check the acceptance criteria and brief for gaps
 - at any design fork, tradeoff, or ambiguous requirement, before deciding it yourself or asking the user
 - when a delegated result, check, or review verdict looks off or surprising
 - when stuck: after a failed implementation attempt, a check that fails twice, or a review round that does not converge, before retrying or escalating
-- before accepting substantial or risky work, and before reporting it as done
 
 Run advisor calls concurrently with other work when the answer isn't needed immediately. Weigh the advice, but your own evidence wins when the two conflict; mention in the final report what it flagged and what you did about it. Skip it only for trivial or mechanical work: typos, renames, formatting, single lookups, and one-line config tweaks.
 
