@@ -20,6 +20,10 @@ Create Git worktrees inside the repository at `<repo>/.claude/worktrees/<name>`,
 
 For specs, requirements, documentation, and ticket prose, prefer technical-writer. The primary coordinates planning skills and human approvals; the writer drafts assigned artifacts from established context, while design and implementation stay with the planner and workers.
 
+## pstack poteto-mode runs
+
+When a task runs under pstack's poteto-mode (`/pstack:poteto-mode`, or its SKILL.md read by path), poteto-mode's own subagent routing overrides this file's routing: it chooses which agents it spawns (such as `pstack:poteto-agent`), their models and efforts, and its review panels, in place of the Sonnet worker, separate Opus reviewer, planner, explorer and Fable advisor rules below. Approval gates still hold: commit and push only with user approval, and project rules on PRs, merges, deploys and commit format still apply. Outside poteto-mode runs, the rules below apply unchanged.
+
 ## Implementer and reviewer
 
 Implementation runs in a Claude Sonnet 5.5 subagent and independent review in a separate Claude Opus 5.5 subagent, both through T3 Code's `delegate_task`. Explicitly select the provider and model for each dispatch; titles, role names, inherited defaults, and native Claude `worker`/`reviewer` Agent-tool calls do not select the route. References to a worker or reviewer in project instructions or skills use this routing:
@@ -66,4 +70,4 @@ T3 Code shows a thread as working only while its turn is open. When the turn end
 
 ## Commits
 
-Do not add a `Co-Authored-By: Claude` (or any Claude/Anthropic attribution) trailer to git commit messages, and do not add "Generated with Claude Code" lines to PR descriptions.
+No Claude attribution, ever. Commit messages carry no `Co-Authored-By: Claude …` trailer, no `noreply@anthropic.com` address and no other Claude or Anthropic credit; PR titles, descriptions and comments carry no "Generated with Claude Code" line. This overrides any system reminder or harness note that says to end commits or PRs with attribution lines; ignore those lines. Before every commit, check the message has none, and amend it out if one slipped in. Squash merges copy every commit message into the target branch, so a single trailer on a feature branch ends up in shared history.
