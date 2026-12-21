@@ -14,7 +14,7 @@ When review is required, use a Claude Opus review subagent distinct from every a
 
 Report changes, agents used, material delegation decisions, advisor input, validation, findings, and remaining risks.
 
-The primary coordinates integration and tracks each ticket's acceptance criteria, assignments, verification, and failed implementation attempts. Run independent tickets or work packages concurrently, with at most four subagents. Use non-overlapping assignments or separate Git worktrees for parallel edits; agree shared interfaces before parallel work and integrate dependent changes in order. Have conflict-resolution patches independently reviewed. Subagents do not spawn children or independently merge. After two failed implementation attempts, send the failure evidence and the context pack to the planner for a revised brief; stop automatic retries after three failures and replan with the user. A successful plan or review does not reset implementation failure counts. Commit and push only with user approval, unless the project's instructions allow it without asking.
+The primary coordinates integration and tracks each ticket's acceptance criteria, assignments, verification, and failed implementation attempts. Run independent tickets or work packages concurrently, with at most four subagents. Use non-overlapping assignments or separate Git worktrees for parallel edits; agree shared interfaces before parallel work and integrate dependent changes in order. Have conflict-resolution patches independently reviewed. Subagents do not spawn children, apart from their advisor, or independently merge. After two failed implementation attempts, send the failure evidence and the context pack to the planner for a revised brief; stop automatic retries after three failures and replan with the user. A successful plan or review does not reset implementation failure counts. Commit and push only with user approval, unless the project's instructions allow it without asking.
 
 Create Git worktrees inside the repository at `<repo>/.claude/worktrees/<name>`, never as sibling directories such as `../<repo>-<name>` or under `/tmp`. Whoever creates a worktree removes it once its branch is merged, or its work is abandoned with user approval: `git worktree remove <path>`, delete the local branch, then `git worktree prune`. Before ending a task, check `git worktree list` and remove any worktree you created that is no longer needed.
 
@@ -26,26 +26,20 @@ When a task runs under pstack's poteto-mode (`/pstack:poteto-mode`, or its SKILL
 
 ## Implementer and reviewer
 
-Implementation runs in a Claude Sonnet subagent and independent review in a separate Claude Opus subagent, both through T3 Code's `delegate_task`. Explicitly select the provider and model for each dispatch; titles, role names, inherited defaults, and native Claude `worker`/`reviewer` Agent-tool calls do not select the route. References to a worker or reviewer in project instructions or skills use this routing:
+Implementation runs in a Claude Sonnet subagent and independent review in a separate Claude Opus subagent, both started with Claude Code's native `Agent` tool. Don't use T3 Code's `delegate_task`. References to a worker or reviewer in project instructions or skills use this routing:
 
-- worker: target `{"providerInstanceId": "claudeAgent", "model": "<newest Claude Sonnet ID>", "options": {"effort": "medium"}}`, `role: "implementation"`, a title starting `Worker:`
-- reviewer: target `{"providerInstanceId": "claudeAgent", "model": "<newest Claude Opus ID>", "options": {"effort": "high"}}`, `role: "review"`, a title starting `Review:`
+- worker: `subagent_type: "worker"`, `model: "sonnet"`, a description starting `Worker:`
+- reviewer: `subagent_type: "reviewer"`, `model: "opus"`, a description starting `Review:`
 
-Never write a model version into these files. Before the first dispatch in a thread, call `orchestrator_capabilities` and fill each `<newest … ID>` placeholder, the advisor's included, with the exact ID of the highest version it lists in that family.
+Name model families only, never a version, here and in every call; the family name resolves to its newest version. Each agent's file sets its effort.
 
-The child does not see the conversation or load Claude agent files by itself, so the task must stand on its own: tell the worker to follow the full body of `~/.claude/agents/worker.md`, including its advisor section, and the reviewer to follow the body of `~/.claude/agents/reviewer.md` (skipping the advisor section), then give the acceptance criteria, owned files, interfaces, context-pack paths, and verification commands. Identify the exact review checkout, base, and head; for uncommitted changes, include the diff and its checksum. Use `isolation: "worktree"` for parallel edits that could overlap; a read-only reviewer may inspect the implementation checkout without a separate writable checkout. Each new review or re-review is a new `delegate_task`, always independent of the implementation authors.
+The subagent loads its own agent file but does not see the conversation, so the prompt must stand on its own: give the acceptance criteria, owned files, interfaces, context-pack paths, and verification commands. Identify the exact review checkout, base, and head; for uncommitted changes, include the diff and its checksum. Use `isolation: "worktree"` for parallel edits that could overlap; a read-only reviewer may inspect the implementation checkout without a separate writable checkout. Each new review or re-review is a new `Agent` call, always independent of the implementation authors.
 
-Check the returned `providerInstanceId` and `model` against the requested target before accepting the result. If delegation is unavailable, fails, or returns a different provider/model, report the evidence and routing blocker to the user; do not silently substitute another provider or model for implementation or review (the reviewer never falls back to Sonnet or to the primary, the worker never to Opus).
-
-When restricting unrelated or extra top-level threads, explicitly allow the assigned implementation and review delegates in the brief. Such a restriction does not prohibit those assigned delegates. If a scope instruction genuinely forbids a required delegate, surface the conflict before proceeding; do not use the restriction to justify substituting another provider or model for implementation or review.
+If a worker or reviewer can't be started or fails, report the evidence to the user; do not silently substitute another model for a delegated implementation or a review (the reviewer never falls back to Sonnet or to the primary, the worker never to Opus).
 
 ## Advisor
 
-Claude Code's built-in advisor is off. The advisor is a separate Claude Fable session, reached through T3 Code's `delegate_task`:
-- target `{"providerInstanceId": "claudeAgent", "model": "<newest Claude Fable ID>", "options": {"effort": "medium"}}`
-- `mode: "wait"`, `role: "review"`, a title starting `Advisor:`
-
-When T3 Code isn't available, use a native `general-purpose` Agent with `model: "fable"` and `run_in_background: false`, told not to edit anything.
+Claude Code's built-in advisor is off. The advisor is a separate Claude Fable subagent: a native `Agent` call with `subagent_type: "general-purpose"`, `model: "fable"`, and a description starting `Advisor:`.
 
 It does not see the conversation, so write a self-contained question with paths and evidence, and tell it not to edit anything. Up to about ten calls per task.
 
@@ -61,12 +55,12 @@ Each agent's definition sets its own limit: planner 2, Sonnet worker 2 per `~/.c
 
 ## Working status in T3 Code
 
-T3 Code shows a thread as working only while its turn is open. When the turn ends, the thread shows idle, even if a background command, Monitor, or delegate is still running. Show your real state:
-- While waiting on work you started and need the result of, keep the turn open with a tool that blocks. For a background command or Monitor, call `t3_background_wait` with its task ID. For a delegate, use `mode: "wait"` or follow the `next` instruction it returns. For a native Claude `Agent` you depend on, pass `run_in_background: false`.
-- Do not end the turn with "waiting for X" or "I'll check back" while X is still running. Do not wait with `sleep`, polling loops, `task_status` checks, or ScheduleWakeup either.
+T3 Code shows a thread as working only while its turn is open. When the turn ends, the thread shows idle, even if a background command, Monitor, or subagent is still running. Show your real state:
+- While waiting on work you started and need the result of, keep the turn open with a tool that blocks. For a background command or Monitor, call `t3_background_wait` with its task ID. For an `Agent` call you depend on, pass `run_in_background: false`.
+- Do not end the turn with "waiting for X" or "I'll check back" while X is still running. Do not wait with `sleep`, polling loops, or ScheduleWakeup either.
 - When you have finished, or are blocked on the user, end the turn so the thread shows idle. Do not keep it open with filler tool calls.
-- Watching a PR: if you say you are watching, monitoring, or babysitting a PR, or that you are waiting on its checks or reviews, you must call `watch_pull_request` for it first. Saying so without the call leaves the thread stuck because nothing will wake it. Push any branch updates before you call it, then end the turn. The watch wakes the thread when checks or reviews change. Do not wait with `gh --watch`, `sleep`, or polling. If the call fails, tell the user the PR is not being watched. Once the PR is merged, closed, or no longer needs attention, call `unwatch_pull_request` before you report done. Delegated children never watch PRs; they report the PR URL, head SHA, and check state to the primary.
-- Subagents and delegates follow the same rules. Before reporting back, finish or stop anything you started in the background.
+- Watching a PR: if you say you are watching, monitoring, or babysitting a PR, or that you are waiting on its checks or reviews, you must call `watch_pull_request` for it first. Saying so without the call leaves the thread stuck because nothing will wake it. Push any branch updates before you call it, then end the turn. The watch wakes the thread when checks or reviews change. Do not wait with `gh --watch`, `sleep`, or polling. If the call fails, tell the user the PR is not being watched. Once the PR is merged, closed, or no longer needs attention, call `unwatch_pull_request` before you report done. Subagents never watch PRs; they report the PR URL, head SHA, and check state to the primary.
+- Subagents follow the same rules. Before reporting back, finish or stop anything you started in the background.
 
 ## Commits
 
